@@ -1,0 +1,60 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'providers/auth_provider.dart';
+import 'providers/service_provider.dart';
+import 'screens/login_screen.dart';
+import 'screens/customer/customer_dashboard.dart';
+import 'screens/admin/admin_dashboard.dart';
+import 'screens/servicemen/servicemen_dashboard.dart';
+
+void main() {
+  runApp(const MyApp());
+}
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => AuthProvider()),
+        ChangeNotifierProvider(create: (_) => ServiceProvider()),
+      ],
+      child: MaterialApp(
+        title: 'Service App',
+        debugShowCheckedModeBanner: false,
+        theme: ThemeData(
+          colorScheme: ColorScheme.fromSeed(seedColor: Colors.blue),
+          useMaterial3: true,
+        ),
+        home: const AuthWrapper(),
+      ),
+    );
+  }
+}
+
+class AuthWrapper extends StatelessWidget {
+  const AuthWrapper({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Consumer<AuthProvider>(
+      builder: (context, authProvider, _) {
+        if (authProvider.currentUser == null) {
+          return const LoginScreen();
+        }
+
+        switch (authProvider.currentUser!.role) {
+          case UserRole.customer:
+            return const CustomerDashboard();
+          case UserRole.admin:
+            return const AdminDashboard();
+          case UserRole.servicemen:
+            return const ServicemenDashboard();
+        }
+      },
+    );
+  }
+}
+
