@@ -1,5 +1,31 @@
 enum UserRole { customer, admin, servicemen }
 
+extension UserRoleExtension on UserRole {
+  String get name {
+    switch (this) {
+      case UserRole.customer:
+        return 'customer';
+      case UserRole.admin:
+        return 'admin';
+      case UserRole.servicemen:
+        return 'servicemen';
+    }
+  }
+
+  static UserRole fromString(String value) {
+    switch (value) {
+      case 'customer':
+        return UserRole.customer;
+      case 'admin':
+        return UserRole.admin;
+      case 'servicemen':
+        return UserRole.servicemen;
+      default:
+        throw ArgumentError('Invalid user role: $value');
+    }
+  }
+}
+
 class User {
   final String id;
   final String email;
@@ -20,7 +46,7 @@ class User {
       'id': id,
       'email': email,
       'name': name,
-      'role': role.toString().split('.').last,
+      'role': role.name,
       'phone': phone,
     };
   }
@@ -30,9 +56,7 @@ class User {
       id: json['id'],
       email: json['email'],
       name: json['name'],
-      role: UserRole.values.firstWhere(
-        (e) => e.toString().split('.').last == json['role'],
-      ),
+      role: UserRoleExtension.fromString(json['role']),
       phone: json['phone'],
     );
   }

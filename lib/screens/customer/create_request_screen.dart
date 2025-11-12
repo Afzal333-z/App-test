@@ -3,6 +3,8 @@ import 'package:provider/provider.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/service_provider.dart';
 import '../../models/service_request_model.dart';
+import '../../constants/app_constants.dart';
+import '../../utils/app_utils.dart';
 
 class CreateRequestScreen extends StatefulWidget {
   const CreateRequestScreen({super.key});
@@ -15,6 +17,7 @@ class _CreateRequestScreenState extends State<CreateRequestScreen> {
   final _formKey = GlobalKey<FormState>();
   final _addressController = TextEditingController();
   final _phoneController = TextEditingController();
+  final _descriptionController = TextEditingController();
   ApplianceType? _selectedAppliance;
   bool _isSubmitting = false;
 
@@ -22,6 +25,7 @@ class _CreateRequestScreenState extends State<CreateRequestScreen> {
   void dispose() {
     _addressController.dispose();
     _phoneController.dispose();
+    _descriptionController.dispose();
     super.dispose();
   }
 
@@ -34,103 +38,181 @@ class _CreateRequestScreenState extends State<CreateRequestScreen> {
           Provider.of<ServiceProvider>(context, listen: false);
       final user = authProvider.currentUser!;
 
-      await serviceProvider.createRequest(
+      final success = await serviceProvider.createRequest(
         customerId: user.id,
         customerName: user.name,
-        customerPhone: _phoneController.text.trim(),
+        customerPhone: AppUtils.sanitizeInput(_phoneController.text.trim()),
         applianceType: _selectedAppliance!,
-        address: _addressController.text.trim(),
+        address: AppUtils.sanitizeInput(_addressController.text.trim()),
+        description: AppUtils.sanitizeInput(_descriptionController.text.trim()),
       );
 
       setState(() => _isSubmitting = false);
 
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Service request submitted successfully!'),
-            backgroundColor: Colors.green,
-          ),
-        );
-        Navigator.pop(context);
+        if (success) {
+          AppUtils.showSuccessSnackBar(
+            context,
+            AppConstants.requestCreatedSuccess,
+          );
+          Navigator.pop(context);
+        } else {
+          AppUtils.showErrorSnackBar(
+            context,
+            AppConstants.errorOccurred,
+          );
+        }
       }
     } else if (_selectedAppliance == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please select an appliance'),
-        ),
+      AppUtils.showErrorSnackBar(
+        context,
+        'Please select an appliance type',
       );
+    }
+  }
+
+  IconData _getApplianceIcon(ApplianceType type) {
+    switch (type) {
+      case ApplianceType.washingMachine:
+        return Icons.local_laundry_service;
+      case ApplianceType.refrigerator:
+        return Icons.kitchen;
+      case ApplianceType.airConditioner:
+        return Icons.ac_unit;
+      case ApplianceType.microwave:
+        return Icons.microwave;
+      case ApplianceType.dishwasher:
+        return Icons.countertops;
+      case ApplianceType.oven:
+        return Icons.soup_kitchen;
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final padding = AppUtils.getResponsivePadding(context);
+
     return Scaffold(
+      backgroundColor: AppConstants.backgroundColor,
       appBar: AppBar(
-        title: const Text('Request Service'),
+        title: const Text(AppConstants.createRequestTitle),
+        backgroundColor: AppConstants.primaryColor,
+        foregroundColor: AppConstants.textWhiteColor,
+        elevation: 0,
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.all(padding),
         child: Form(
           key: _formKey,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Text(
-                'Select Appliance',
-                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+              Text(
+                AppConstants.applianceTypeLabel,
+                style: TextStyle(
+                  fontSize: AppUtils.isTablet(context) ? 24 : 20,
+                  fontWeight: FontWeight.bold,
+                  color: AppConstants.textPrimaryColor,
+                ),
               ),
-              const SizedBox(height: 16),
-              _buildApplianceOption(ApplianceType.tv, 'TV', Icons.tv),
-              _buildApplianceOption(
-                  ApplianceType.washingMachine, 'Washing Machine', Icons.local_laundry_service),
-              _buildApplianceOption(ApplianceType.fridge, 'Fridge', Icons.kitchen),
-              _buildApplianceOption(ApplianceType.ac, 'AC', Icons.ac_unit),
-              _buildApplianceOption(
-                  ApplianceType.otherElectrical, 'Other Electrical Works', Icons.electrical_services),
-              const SizedBox(height: 24),
+              const SizedBox(height: AppConstants.paddingMedium),
+              ...ApplianceType.values.map(
+                (type) => Padding(
+                  padding: const EdgeInsets.only(
+                    bottom: AppConstants.paddingSmall,
+                  ),
+                  child: _buildApplianceOption(
+                    type,
+                    AppUtils.getApplianceName(type),
+                    _getApplianceIcon(type),
+                  ),
+                ),
+              ),
+              const SizedBox(height: AppConstants.paddingLarge),
               TextFormField(
                 controller: _phoneController,
-                decoration: const InputDecoration(
-                  labelText: 'Phone Number',
-                  border: OutlineInputBorder(),
-                  prefixIcon: Icon(Icons.phone),
+                decoration: InputDecoration(
+                  labelText: AppConstants.phoneNumberLabel,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(
+                      AppConstants.borderRadiusMedium,
+                    ),
+                  ),
+                  prefixIcon: const Icon(Icons.phone),
+                  filled: true,
+                  fillColor: AppConstants.cardColor,
                 ),
                 keyboardType: TextInputType.phone,
-                validator: (value) {
-                  if (value == null || value.isEmpty) {
-                    return 'Please enter your phone number';
-                  }
-                  return null;
-                },
+                enabled: !_isSubmitting,
+                validator: AppUtils.validatePhone,
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppConstants.paddingMedium),
               TextFormField(
                 controller: _addressController,
-                decoration: const InputDecoration(
-                  labelText: 'Address',
-                  border: OutlineInputBorder(),
-                  prefixIcon: Icon(Icons.location_on),
+                decoration: InputDecoration(
+                  labelText: AppConstants.addressLabel,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(
+                      AppConstants.borderRadiusMedium,
+                    ),
+                  ),
+                  prefixIcon: const Icon(Icons.location_on),
+                  filled: true,
+                  fillColor: AppConstants.cardColor,
                 ),
                 maxLines: 3,
-                validator: (value) {
-                  if (value == null || value.isEmpty) {
-                    return 'Please enter your address';
-                  }
-                  return null;
-                },
+                enabled: !_isSubmitting,
+                validator: AppUtils.validateAddress,
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: AppConstants.paddingMedium),
+              TextFormField(
+                controller: _descriptionController,
+                decoration: InputDecoration(
+                  labelText: AppConstants.descriptionLabel,
+                  hintText: 'Describe the issue with your appliance',
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(
+                      AppConstants.borderRadiusMedium,
+                    ),
+                  ),
+                  prefixIcon: const Icon(Icons.description),
+                  filled: true,
+                  fillColor: AppConstants.cardColor,
+                ),
+                maxLines: 4,
+                enabled: !_isSubmitting,
+                validator: AppUtils.validateDescription,
+              ),
+              const SizedBox(height: AppConstants.paddingLarge),
               ElevatedButton(
                 onPressed: _isSubmitting ? null : _submitRequest,
                 style: ElevatedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  backgroundColor: Colors.blue,
+                  padding: const EdgeInsets.symmetric(
+                    vertical: AppConstants.paddingMedium,
+                  ),
+                  backgroundColor: AppConstants.primaryColor,
+                  foregroundColor: AppConstants.textWhiteColor,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(
+                      AppConstants.borderRadiusMedium,
+                    ),
+                  ),
+                  elevation: AppConstants.elevationMedium,
                 ),
                 child: _isSubmitting
-                    ? const CircularProgressIndicator(color: Colors.white)
+                    ? const SizedBox(
+                        height: 20,
+                        width: 20,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          valueColor: AlwaysStoppedAnimation<Color>(
+                            AppConstants.textWhiteColor,
+                          ),
+                        ),
+                      )
                     : const Text(
-                        'Service Now',
-                        style: TextStyle(fontSize: 18, color: Colors.white),
+                        AppConstants.submitButton,
+                        style: TextStyle(fontSize: 18),
                       ),
               ),
             ],
@@ -141,21 +223,57 @@ class _CreateRequestScreenState extends State<CreateRequestScreen> {
   }
 
   Widget _buildApplianceOption(
-      ApplianceType type, String label, IconData icon) {
+    ApplianceType type,
+    String label,
+    IconData icon,
+  ) {
     final isSelected = _selectedAppliance == type;
     return Card(
-      color: isSelected ? Colors.blue.shade50 : null,
+      elevation: isSelected
+          ? AppConstants.elevationMedium
+          : AppConstants.elevationLow,
+      color: isSelected
+          ? AppConstants.primaryColor.withOpacity(0.1)
+          : AppConstants.cardColor,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppConstants.borderRadiusMedium),
+        side: isSelected
+            ? BorderSide(
+                color: AppConstants.primaryColor,
+                width: 2,
+              )
+            : BorderSide.none,
+      ),
       child: ListTile(
-        leading: Icon(icon, color: isSelected ? Colors.blue : Colors.grey),
-        title: Text(label),
+        enabled: !_isSubmitting,
+        leading: Icon(
+          icon,
+          color: isSelected
+              ? AppConstants.primaryColor
+              : AppConstants.textSecondaryColor,
+          size: AppConstants.iconSizeLarge,
+        ),
+        title: Text(
+          label,
+          style: TextStyle(
+            fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+            color: isSelected
+                ? AppConstants.primaryColor
+                : AppConstants.textPrimaryColor,
+          ),
+        ),
         trailing: isSelected
-            ? const Icon(Icons.check_circle, color: Colors.blue)
+            ? const Icon(
+                Icons.check_circle,
+                color: AppConstants.primaryColor,
+              )
             : null,
-        onTap: () {
-          setState(() => _selectedAppliance = type);
-        },
+        onTap: _isSubmitting
+            ? null
+            : () {
+                setState(() => _selectedAppliance = type);
+              },
       ),
     );
   }
 }
-

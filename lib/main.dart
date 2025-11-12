@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'constants/app_constants.dart';
+import 'models/user_model.dart';
 import 'providers/auth_provider.dart';
 import 'providers/service_provider.dart';
 import 'screens/login_screen.dart';
@@ -22,11 +24,55 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => ServiceProvider()),
       ],
       child: MaterialApp(
-        title: 'Service App',
+        title: AppConstants.appName,
         debugShowCheckedModeBanner: false,
         theme: ThemeData(
-          colorScheme: ColorScheme.fromSeed(seedColor: Colors.blue),
+          colorScheme: ColorScheme.fromSeed(
+            seedColor: AppConstants.primaryColor,
+          ),
           useMaterial3: true,
+          scaffoldBackgroundColor: AppConstants.backgroundColor,
+          appBarTheme: AppBarTheme(
+            backgroundColor: AppConstants.primaryColor,
+            foregroundColor: AppConstants.textWhiteColor,
+            elevation: 0,
+            centerTitle: true,
+          ),
+          cardTheme: CardTheme(
+            color: AppConstants.cardColor,
+            elevation: AppConstants.elevationLow,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(
+                AppConstants.borderRadiusMedium,
+              ),
+            ),
+          ),
+          elevatedButtonTheme: ElevatedButtonThemeData(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppConstants.primaryColor,
+              foregroundColor: AppConstants.textWhiteColor,
+              elevation: AppConstants.elevationMedium,
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppConstants.paddingLarge,
+                vertical: AppConstants.paddingMedium,
+              ),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(
+                  AppConstants.borderRadiusMedium,
+                ),
+              ),
+            ),
+          ),
+          inputDecorationTheme: InputDecorationTheme(
+            filled: true,
+            fillColor: AppConstants.cardColor,
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(
+                AppConstants.borderRadiusMedium,
+              ),
+            ),
+            contentPadding: const EdgeInsets.all(AppConstants.paddingMedium),
+          ),
         ),
         home: const AuthWrapper(),
       ),
