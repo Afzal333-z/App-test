@@ -3,7 +3,6 @@ import 'package:provider/provider.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/service_provider.dart';
 import '../../models/service_request_model.dart';
-import '../../models/user_model.dart';
 import 'assign_servicemen_screen.dart';
 import 'package:intl/intl.dart';
 
@@ -144,10 +143,7 @@ class AdminDashboard extends StatelessWidget {
                                   style: ElevatedButton.styleFrom(
                                     backgroundColor: Colors.blue,
                                   ),
-                                  child: const Text(
-                                    'Assign Servicemen',
-                                    style: TextStyle(color: Colors.white),
-                                  ),
+                                  child: const Text('Assign Servicemen', style: TextStyle(color: Colors.white)),
                                 ),
                               ),
                             ],
@@ -179,4 +175,3 @@ class AdminDashboard extends StatelessWidget {
     );
   }
 }
-

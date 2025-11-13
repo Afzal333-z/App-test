@@ -6,6 +6,7 @@ import 'screens/login_screen.dart';
 import 'screens/customer/customer_dashboard.dart';
 import 'screens/admin/admin_dashboard.dart';
 import 'screens/servicemen/servicemen_dashboard.dart';
+import 'models/user_model.dart';
 
 void main() {
   runApp(const MyApp());
@@ -57,4 +58,3 @@ class AuthWrapper extends StatelessWidget {
     );
   }
 }
-

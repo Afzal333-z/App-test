@@ -77,7 +77,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
                 const SizedBox(height: 32),
                 DropdownButtonFormField<UserRole>(
-                  value: _selectedRole,
+                  initialValue: _selectedRole,
                   decoration: const InputDecoration(
                     labelText: 'Login As',
                     border: OutlineInputBorder(),
@@ -155,4 +155,3 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 }
-

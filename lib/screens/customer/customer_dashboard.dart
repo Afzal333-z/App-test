@@ -1,9 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../providers/auth_provider.dart';
-import '../../providers/service_provider.dart';
-import '../../models/service_request_model.dart';
-import '../../models/user_model.dart';
 import 'create_request_screen.dart';
 import 'my_requests_screen.dart';
 
@@ -124,4 +121,3 @@ class CustomerDashboard extends StatelessWidget {
     );
   }
 }
-
